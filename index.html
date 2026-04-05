@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>居場所トリミング｜3回プログラム</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #8B7355;
+            --color-text: #3A3A3A;
+            --color-text-light: #6B6B6B;
+            --color-bg: #FAF9F6;
+            --color-bg-secondary: #F5F3EF;
+            --color-accent: #A68F7A;
+            --color-border: #E5DDD5;
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 2rem;
+            --spacing-lg: 4rem;
+            --spacing-xl: 6rem;
+            --font-serif: 'Noto Serif JP', serif;
+            --font-sans: 'Zen Kaku Gothic New', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--color-text);
+            background: var(--color-bg);
+            line-height: 1.8;
+            font-size: 16px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        .container-wide {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        /* ファーストビュー */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: var(--spacing-xl) var(--spacing-md);
+            background: linear-gradient(135deg, #FAF9F6 0%, #F5F3EF 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(166, 143, 122, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139, 115, 85, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 25s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            animation: fadeInUp 1.2s ease-out 0.3s forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-copy {
+            font-family: var(--font-serif);
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 400;
+            line-height: 1.7;
+            color: var(--color-text);
+            margin-bottom: var(--spacing-md);
+            letter-spacing: 0.03em;
+        }
+
+        .sub-copy {
+            font-family: var(--font-serif);
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: var(--color-text-light);
+            margin-bottom: var(--spacing-lg);
+            font-weight: 300;
+            letter-spacing: 0.05em;
+        }
+
+        .hero-detail {
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+            line-height: 1.9;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* セクション共通 */
+        .section {
+            padding: var(--spacing-xl) 0;
+            opacity: 0;
+            animation: sectionFadeIn 1s ease-out forwards;
+            animation-timeline: view();
+            animation-range: entry 0% cover 30%;
+        }
+
+        @keyframes sectionFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.3rem, 3vw, 1.8rem);
+            font-weight: 500;
+            margin-bottom: var(--spacing-lg);
+            text-align: center;
+            color: var(--color-primary);
+            letter-spacing: 0.05em;
+        }
+
+        .section-content {
+            font-size: 1.05rem;
+            line-height: 2;
+            color: var(--color-text);
+        }
+
+        .section-content p {
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* 共感パート */
+        .empathy {
+            background: var(--color-bg-secondary);
+        }
+
+        .question-list {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .question-item {
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+            border-left: 3px solid var(--color-accent);
+            background: white;
+            font-size: 1rem;
+            line-height: 1.9;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .empathy-message {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            line-height: 2.1;
+            padding: var(--spacing-lg);
+            background: white;
+            border-radius: 4px;
+            text-align: center;
+            color: var(--color-text);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        /* 問題提起 */
+        .problem-box {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 4px;
+            margin-bottom: var(--spacing-md);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .problem-box h3 {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+            font-weight: 500;
+        }
+
+        .problem-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .problem-box li {
+            padding-left: 1.5em;
+            position: relative;
+            margin-bottom: var(--spacing-sm);
+            line-height: 1.9;
+        }
+
+        .problem-box li::before {
+            content: '・';
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+
+        .result-highlight {
+            background: linear-gradient(transparent 60%, rgba(166, 143, 122, 0.2) 60%);
+            padding: 0 0.3em;
+            font-weight: 500;
+        }
+
+        /* 立ち位置 */
+        .stance {
+            background: var(--color-bg-secondary);
+        }
+
+        .stance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .stance-card {
+            background: white;
+            padding: var(--spacing-md);
+            border-radius: 4px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .stance-card h3 {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-primary);
+        }
+
+        .stance-highlight {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 4px;
+            border: 2px solid var(--color-border);
+        }
+
+        .stance-highlight h3 {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+        }
+
+        .stance-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .stance-list li {
+            padding: var(--spacing-sm) 0;
+            padding-left: 1.5em;
+            position: relative;
+            line-height: 1.9;
+        }
+
+        .stance-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+
+        /* 解決策 */
+        .solution-definition {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            color: white;
+            padding: var(--spacing-lg);
+            border-radius: 8px;
+            margin-bottom: var(--spacing-lg);
+            box-shadow: 0 8px 24px rgba(139, 115, 85, 0.2);
+        }
+
+        .solution-definition h3 {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-md);
+            font-weight: 500;
+        }
+
+        .solution-definition p {
+            font-size: 1.1rem;
+            line-height: 2;
+            margin-bottom: 0;
+        }
+
+        .solution-points {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .solution-point {
+            background: white;
+            padding: var(--spacing-md);
+            border-radius: 4px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .solution-point:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .solution-point p {
+            font-size: 1rem;
+            line-height: 1.9;
+        }
+
+        /* 3回のプロセス */
+        .process {
+            background: var(--color-bg-secondary);
+        }
+
+        .process-steps {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .process-step {
+            background: white;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+            border-radius: 8px;
+            border-left: 5px solid var(--color-accent);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease;
+        }
+
+        .process-step:hover {
+            transform: translateX(10px);
+        }
+
+        .process-step-number {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            color: var(--color-accent);
+            opacity: 0.3;
+            font-weight: 300;
+            line-height: 1;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .process-step-title {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+            font-weight: 500;
+        }
+
+        .process-step-content {
+            color: var(--color-text-light);
+            line-height: 2;
+        }
+
+        .process-step-content p {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .process-conclusion {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            color: white;
+            padding: var(--spacing-lg);
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(139, 115, 85, 0.2);
+        }
+
+        .process-conclusion p {
+            font-size: 1.1rem;
+            line-height: 2;
+            margin-bottom: 0;
+        }
+
+        /* ベネフィット */
+        .benefits-grid {
+            display: grid;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .benefit-category {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .benefit-category-title {
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .benefit-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .benefit-list li {
+            padding: var(--spacing-sm) 0;
+            padding-left: 2em;
+            position: relative;
+            line-height: 2;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .benefit-list li:last-child {
+            border-bottom: none;
+        }
+
+        .benefit-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0.5em;
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+
+        .benefit-ripple {
+            background: var(--color-bg-secondary);
+            padding: var(--spacing-lg);
+            border-radius: 8px;
+            text-align: center;
+            margin-top: var(--spacing-md);
+        }
+
+        .benefit-ripple p {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            line-height: 2;
+            color: var(--color-text);
+        }
+
+        /* 向いている人 */
+        .fit-check {
+            background: var(--color-bg-secondary);
+        }
+
+        .fit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .fit-box {
+            background: white;
+            padding: var(--spacing-lg);
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        .fit-box.fit-yes {
+            border-top: 4px solid var(--color-accent);
+        }
+
+        .fit-box.fit-no {
+            border-top: 4px solid #C4C4C4;
+        }
+
+        .fit-box h3 {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            margin-bottom: var(--spacing-md);
+            text-align: center;
+        }
+
+        .fit-box.fit-yes h3 {
+            color: var(--color-primary);
+        }
+
+        .fit-box.fit-no h3 {
+            color: var(--color-text-light);
+        }
+
+        .fit-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .fit-box ul li {
+            padding: var(--spacing-sm) 0;
+            padding-left: 1.5em;
+            position: relative;
+            line-height: 1.9;
+        }
+
+        .fit-box.fit-yes ul li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+
+        .fit-box.fit-no ul li::before {
+            content: '×';
+            position: absolute;
+            left: 0;
+            color: #C4C4C4;
+            font-weight: bold;
+        }
+
+        /* メニュー詳細 */
+        .menu-detail {
+            background: white;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        .menu-name {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+            font-weight: 500;
+        }
+
+        .menu-items {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .menu-items p {
+            font-size: 1.1rem;
+            line-height: 2;
+            color: var(--color-text);
+        }
+
+        .menu-price {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            font-weight: 500;
+            margin-top: var(--spacing-md);
+        }
+
+        .menu-price-label {
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+            margin-top: var(--spacing-sm);
+        }
+
+        /* FAQ */
+        .faq {
+            background: var(--color-bg-secondary);
+        }
+
+        .faq-list {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: white;
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .faq-question {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-md);
+            padding-left: 1.5em;
+            position: relative;
+        }
+
+        .faq-question::before {
+            content: 'Q';
+            position: absolute;
+            left: 0;
+            font-size: 1.3rem;
+            color: var(--color-accent);
+        }
+
+        .faq-answer {
+            padding-left: 1.5em;
+            line-height: 2;
+            color: var(--color-text);
+        }
+
+        /* 最終メッセージ */
+        .final-message {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+            color: white;
+            padding: var(--spacing-xl);
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(139, 115, 85, 0.3);
+        }
+
+        .final-message-quote {
+            font-family: var(--font-serif);
+            font-size: clamp(1.3rem, 3vw, 1.8rem);
+            line-height: 2;
+            margin-bottom: var(--spacing-lg);
+            font-weight: 400;
+        }
+
+        .final-message-text {
+            font-size: 1.1rem;
+            line-height: 2.1;
+        }
+
+        /* CTA */
+        .cta {
+            background: var(--color-bg-secondary);
+            padding: var(--spacing-xl) 0;
+            text-align: center;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: var(--spacing-md) var(--spacing-xl);
+            background: var(--color-primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(139, 115, 85, 0.3);
+        }
+
+        .cta-button:hover {
+            background: var(--color-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(139, 115, 85, 0.4);
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 768px) {
+            :root {
+                --spacing-lg: 3rem;
+                --spacing-xl: 4rem;
+            }
+
+            .hero {
+                min-height: 80vh;
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .fit-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .solution-points {
+                grid-template-columns: 1fr;
+            }
+
+            .stance-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* スクロールアニメーション用のフォールバック */
+        @supports not (animation-timeline: view()) {
+            .section {
+                animation: none;
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ファーストビュー -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="main-copy">
+                「"嫌がっている気がする"を、<br>見ないふりしない人のためのトリミング。」
+            </h1>
+            <p class="sub-copy">
+                ―― 3回で、愛犬が"我慢しなくていい居場所"をつくる。
+            </p>
+            <div class="hero-detail">
+                全3回／59,800円（税込）<br>
+                カウンセリング×トリミングの新しい形
+            </div>
+        </div>
+    </section>
+
+    <!-- 共感パート -->
+    <section class="section empathy">
+        <div class="container">
+            <h2 class="section-title">こんな気持ちを感じたことはありませんか</h2>
+            <div class="question-list">
+                <div class="question-item">
+                    トリミングには通っているけど、どこか嫌がっている気がする。
+                </div>
+                <div class="question-item">
+                    「今日もいい子でした」と言われるけど、本当はどうだったのか分からない。
+                </div>
+                <div class="question-item">
+                    気になるけど、聞き方が分からない。聞いていいのか分からない。
+                </div>
+            </div>
+            <div class="empathy-message">
+                「不満があるわけじゃない。<br>
+                でも、"このままでいいのかな"という<br>
+                小さな引っかかりが消えない。」
+            </div>
+        </div>
+    </section>
+
+    <!-- 問題提起 -->
+    <section class="section problem">
+        <div class="container">
+            <h2 class="section-title">なぜその違和感は解消されないのか</h2>
+            <div class="section-content">
+                <div class="problem-box">
+                    <h3>業界の「当たり前」</h3>
+                    <ul>
+                        <li>犬が嫌がるのは当たり前</li>
+                        <li>どう嫌がっても"終わらせること"が最優先</li>
+                        <li>飼い主へのフィードバックはほぼない</li>
+                    </ul>
+                </div>
+                <div class="problem-box">
+                    <h3>結果として起きていること</h3>
+                    <p>
+                        <span class="result-highlight">犬は毎回「我慢する場所」として記憶する。</span><br>
+                        飼い主は状況を理解できず、不安だけが残る。
+                    </p>
+                </div>
+                <p style="margin-top: var(--spacing-lg); line-height: 2;">
+                    あなたの感じている違和感は、決して「考えすぎ」ではありません。それは、あなたの愛犬が本当は何を感じているのかを、正確に感じ取っているからこそ生まれる感覚です。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 立ち位置 -->
+    <section class="section stance">
+        <div class="container">
+            <h2 class="section-title">私たちは何をしないか</h2>
+            <div class="stance-grid">
+                <div class="stance-card">
+                    <h3>犬の気持ちを<br>勝手に代弁しない</h3>
+                    <p>見えているのは行動と反応。そこから読み取ることはできても、決めつけることはしません。</p>
+                </div>
+                <div class="stance-card">
+                    <h3>スピリチュアルな<br>解釈に頼らない</h3>
+                    <p>現場で起きていること、犬が見せる反応には、すべて現実的な理由があります。</p>
+                </div>
+                <div class="stance-card">
+                    <h3>根性論で<br>我慢させない</h3>
+                    <p>「慣れさせる」ことと「我慢させる」ことは違います。私たちは前者を選びます。</p>
+                </div>
+            </div>
+            <div class="stance-highlight">
+                <h3>私たちのスタンス</h3>
+                <ul class="stance-list">
+                    <li>犬の<strong>行動</strong></li>
+                    <li>犬の<strong>表情</strong></li>
+                    <li>犬の<strong>反応の変化</strong></li>
+                </ul>
+                <p style="margin-top: var(--spacing-md); line-height: 2;">
+                    これらから「理由」を読み取り、現実的な対策として落とし込む。
+                    それが私たちのやり方です。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 解決策 -->
+    <section class="section solution">
+        <div class="container">
+            <h2 class="section-title">居場所トリミングとは何か</h2>
+            <div class="solution-definition">
+                <h3>定義</h3>
+                <p>
+                    居場所トリミングとは、<br>
+                    犬が我慢しなくていい状態を、関係性からつくるトリミングです。
+                </p>
+            </div>
+            <div class="solution-points">
+                <div class="solution-point">
+                    <p>トリミングを<br>「作業」で終わらせない</p>
+                </div>
+                <div class="solution-point">
+                    <p>犬とトリマーの<br>関係構築を前提に設計</p>
+                </div>
+                <div class="solution-point">
+                    <p>飼い主も理解者として<br>プロセスに参加</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- プロセス -->
+    <section class="section process">
+        <div class="container">
+            <h2 class="section-title">なぜ「3回」なのか</h2>
+            <div class="section-content">
+                <p style="margin-bottom: var(--spacing-lg); line-height: 2; text-align: center;">
+                    犬がトリミングサロンを「安心できる居場所」として認識するまでには、<br>
+                    心理的なプロセスがあります。そのプロセスを、丁寧に踏んでいくのが3回です。
+                </p>
+                <div class="process-steps">
+                    <div class="process-step">
+                        <div class="process-step-number">01</div>
+                        <h3 class="process-step-title">1回目｜緊張と猫かぶり</h3>
+                        <div class="process-step-content">
+                            <p>犬はまだ様子見をしています。</p>
+                            <p>初めての場所、初めての人。本音はまだ出ません。表面的には「いい子」に見えることもありますが、それは緊張しているだけ。ここで見えているのは、犬の本来の姿ではありません。</p>
+                        </div>
+                    </div>
+                    <div class="process-step">
+                        <div class="process-step-number">02</div>
+                        <h3 class="process-step-title">2回目｜試し行動</h3>
+                        <div class="process-step-content">
+                            <p>「ここでどこまで出していいか」を試し始めます。</p>
+                            <p>小さな拒否や主張が出始めるのがこの時期です。これは、犬が「ここは安全かもしれない」と感じ始めたサイン。嫌がっているのではなく、自分を出せる相手かどうかを確認している段階です。</p>
+                        </div>
+                    </div>
+                    <div class="process-step">
+                        <div class="process-step-number">03</div>
+                        <h3 class="process-step-title">3回目｜安心と本来の姿</h3>
+                        <div class="process-step-content">
+                            <p>我慢しない反応が出ます。</p>
+                            <p>そしてそれを出しても大丈夫だと確認します。ここで初めて、犬は「この場所では自分のままでいられる」と理解します。緊張も猫かぶりも必要ない。それが、トリミングサロンが「居場所」になった瞬間です。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="process-conclusion">
+                    <p>
+                        この確認ができたとき、<br>
+                        トリミングサロンは「耐える場所」から<br>
+                        「安心できる居場所」に変わります。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ベネフィット -->
+    <section class="section benefits">
+        <div class="container">
+            <h2 class="section-title">3回で起きる変化</h2>
+            <div class="benefits-grid">
+                <div class="benefit-category">
+                    <h3 class="benefit-category-title">犬に起きる変化</h3>
+                    <ul class="benefit-list">
+                        <li>トリマーを「人」として認識し、記憶するようになります</li>
+                        <li>我慢する必要がなくなり、緊張が減っていきます</li>
+                        <li>トリミングがリラックスできる時間に変わります</li>
+                    </ul>
+                </div>
+                <div class="benefit-category">
+                    <h3 class="benefit-category-title">飼い主に起きる変化</h3>
+                    <ul class="benefit-list">
+                        <li>「本当は嫌がっているのでは」という不安が減ります</li>
+                        <li>犬の反応の理由が分かり、理解が深まります</li>
+                        <li>罪悪感ではなく、通わせることが楽しみになります</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="benefit-ripple">
+                <p>
+                    そしてこの変化は、犬と飼い主の関係にも波及します。<br>
+                    犬との暮らしのQOLが上がり、愛情と信頼の好循環が生まれます。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 向いている人 -->
+    <section class="section fit-check">
+        <div class="container">
+            <h2 class="section-title">このメニューが向いている人／向いていない人</h2>
+            <div class="fit-grid">
+                <div class="fit-box fit-yes">
+                    <h3>向いている人</h3>
+                    <ul>
+                        <li>犬の違和感を大切にしたい</li>
+                        <li>価格より中身を重視したい</li>
+                        <li>犬の一生を考えている</li>
+                    </ul>
+                </div>
+                <div class="fit-box fit-no">
+                    <h3>向いていない人</h3>
+                    <ul>
+                        <li>早く・安く・とりあえず終わればいい</li>
+                        <li>犬が嫌がるのは仕方ないと思っている</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- メニュー詳細 -->
+    <section class="section menu">
+        <div class="container">
+            <div class="menu-detail">
+                <h2 class="menu-name">居場所トリミング｜3回プログラム</h2>
+                <div class="menu-items">
+                    <p>カウンセリング＋トリミング×3回</p>
+                </div>
+                <div class="menu-price">59,800円</div>
+                <p class="menu-price-label">（税込）</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq">
+        <div class="container">
+            <h2 class="section-title">よくある質問</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question">3回受けないと意味がありませんか?</div>
+                    <div class="faq-answer">
+                        <p>
+                            このプログラムは、犬が「ここは安心できる」と理解するまでのプロセスを3回で設計しています。1回だけでは、犬はまだ様子見の段階です。2回目で試し行動が出て、3回目で初めて本来の姿を出せるようになります。このプロセスを丁寧に踏むことで、トリミングサロンが「我慢する場所」ではなく「居場所」になります。途中で終わることもできますが、その場合、犬にとっての変化は限定的になる可能性があります。
+                        </p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">他のサロンと何が違うのですか?</div>
+                    <div class="faq-answer">
+                        <p>
+                            多くのサロンは「トリミングを終わらせること」を目的としています。私たちは「犬が我慢しなくていい状態をつくること」を目的としています。そのため、トリミングの技術だけでなく、犬との関係性を丁寧に構築していくことに時間をかけます。また、飼い主さんにも犬の反応や変化をフィードバックし、一緒に理解を深めていく形を取っています。
+                        </p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">途中でやめたくなったら?</div>
+                    <div class="faq-answer">
+                        <p>
+                            もちろん、途中で中断することも可能です。ただし、このプログラムは3回を通して初めて完結する設計になっているため、途中で終了された場合、返金や振替はできかねます。ご不安な点があれば、事前にご相談いただけると幸いです。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 最終メッセージ -->
+    <section class="section final">
+        <div class="container">
+            <div class="final-message">
+                <p class="final-message-quote">
+                    「気づいてしまった違和感を、<br>
+                    なかったことにしないでください。」
+                </p>
+                <p class="final-message-text">
+                    居場所トリミングは、犬のためだけでなく、<br>
+                    "気づいてしまった飼い主"のための選択です。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="container">
+            <a href="https://lin.ee/4rzPqs6" class="cta-button" target="_blank" rel="noopener noreferrer">
+                詳細を聞いてみる
+            </a>
+        </div>
+    </section>
+
+    <script>
+        // スムーススクロール
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // セクションのフェードイン（フォールバック）
+        if (!CSS.supports('animation-timeline', 'view()')) {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.section').forEach(section => {
+                observer.observe(section);
+            });
+        }
+    </script>
+</body>
+</html>
